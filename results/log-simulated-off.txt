@@ -1,0 +1,13 @@
+== concurrent (simulated)
+  concurrent chain      ok=True  first= 1.47s done= 1.60s calls=1 clicked=['F', 'K', 'A'] dropped=[]
+  concurrent chain      ok=True  first= 1.39s done= 1.49s calls=1 clicked=['J', 'D', 'A'] dropped=[]
+  concurrent single     ok=True  first= 1.35s done= 1.35s calls=1 clicked=['B'] dropped=[]
+  concurrent chain      ok=True  first= 1.45s done= 1.55s calls=1 clicked=['B', 'D', 'M'] dropped=[]
+  concurrent single     ok=True  first= 1.42s done= 1.42s calls=1 clicked=['J'] dropped=[]
+  concurrent single     ok=True  first= 1.31s done= 1.31s calls=1 clicked=['K'] dropped=[]
+  concurrent single     ok=True  first= 1.42s done= 1.42s calls=1 clicked=['L'] dropped=[]
+  concurrent chain      ok=True  first= 1.34s done= 1.48s calls=1 clicked=['A', 'K', 'L'] dropped=[]
+| agent | scenario | success | first correct click (median) | task done (median) | wrong clicks | model calls / task |
+|---|---|---|---|---|---|---|
+| concurrent | chain | 4/4 |  1.42s |  1.52s | 0 | 1.0 |
+| concurrent | single | 4/4 |  1.38s |  1.38s | 0 | 1.0 |

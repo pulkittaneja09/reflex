@@ -1,0 +1,9 @@
+whisper base.en on cuda
+'click the K button'                 heard='Click the K button.'                  exact=True  pause=+0.22s final=+0.61s partials=2 pause==final=True
+'click A then F then C'              heard='Click A, then F, then C.'             exact=True  pause=+0.47s final=+0.61s partials=1 pause==final=True
+'open the start menu'                heard='Open the Start menu.'                 exact=True  pause=+0.18s final=+0.61s partials=3 pause==final=True
+'click D no H'                       heard='Click D, no, H.'                      exact=True  pause=+0.26s final=+0.58s partials=3 pause==final=True
+'type hello world and press enter'   heard='Type hello world and press enter.'    exact=True  pause=+0.24s final=+0.58s partials=5 pause==final=True
+'scroll down'                        heard='Scroll down.'                         exact=True  pause=+0.18s final=+0.54s partials=2 pause==final=True
+'stop'                               heard='Stop.'                                exact=True  pause=+0.39s final=+0.63s partials=1 pause==final=True
+median: paused partial +0.24s, final +0.61s after speech ends; paused partial matched the final in 7/7

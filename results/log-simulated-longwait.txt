@@ -1,0 +1,12 @@
+== sequential (simulated)
+  sequential longwait   ok=True  first= 1.76s done= 1.76s calls=23 clicked=['G'] dropped=[]
+  sequential longwait   ok=True  first= 1.94s done= 1.94s calls=23 clicked=['B'] dropped=[]
+  sequential longwait   ok=True  first= 1.79s done= 1.79s calls=22 clicked=['F'] dropped=[]
+== concurrent (simulated)
+  concurrent longwait   ok=True  first= 0.89s done= 0.89s calls=7 clicked=['G'] dropped=[]
+  concurrent longwait   ok=True  first= 0.83s done= 0.83s calls=8 clicked=['B'] dropped=[]
+  concurrent longwait   ok=True  first= 0.80s done= 0.80s calls=7 clicked=['F'] dropped=[]
+| agent | scenario | success | first correct click (median) | task done (median) | wrong clicks | model calls / task |
+|---|---|---|---|---|---|---|
+| sequential | longwait | 3/3 |  1.79s |  1.79s | 0 | 22.7 |
+| concurrent | longwait | 3/3 |  0.83s |  0.83s | 0 | 7.3 |
