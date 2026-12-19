@@ -6,6 +6,8 @@ running concurrently** instead of taking turns.
 
 Built for the Scogo AI challenge: *"Put OpenAI's SkyDive into operation theater."*
 
+![The button moves while the model is thinking: the traditional loop clicks where it used to be, Skydive notices and replans](demo/moved-button.gif)
+
 > **Demo video (64 s, sound on):** [`demo/skydive-demo.mp4`](demo/skydive-demo.mp4).
 > Real speech through local Whisper, the real Gemini model and the real mouse,
 > with nothing sped up. The traditional loop and Skydive run on the same screens: a click
