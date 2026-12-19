@@ -118,7 +118,12 @@ class Executor:
                 return "instruction changed"
         if not valid(cmd):
             return "invalid"
-        if now() - cmd.frame.t > self.max_age:
+        # A frame is only published when the screen changes, so on a still screen
+        # the newest frame can be seconds old and still exact. What matters is how
+        # recently the observer confirmed it: the screen has not changed since
+        # `checked_t`, and any change after the plan is caught by the patch check.
+        latest = self.latest.frame
+        if latest is None or now() - max(cmd.frame.t, self.latest.checked_t or 0.0) > self.max_age:
             return "too old"
         if cmd.kind in POINTER:
             latest = self.latest.frame
@@ -147,7 +152,7 @@ class Executor:
                 if reason:
                     self._dead_batches.add(cmd.batch)
                     self.on_event("dropped", cmd=cmd, reason=reason)
-                    if reason == "target moved":
+                    if reason in ("target moved", "too old"):
                         self.on_replan()
                     continue
                 if cmd.kind == "DONE":

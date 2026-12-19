@@ -1,0 +1,74 @@
+== sequential (gemini)
+  sequential correction ok=True  first= 2.08s done= 2.08s calls=1 clicked=['M'] dropped=[]
+  sequential single     ok=True  first= 2.31s done= 2.31s calls=1 clicked=['A'] dropped=[]
+  sequential moved      ok=False first=  -    done=  -    calls=1 clicked=[] dropped=[]
+  sequential appear     ok=True  first= 3.16s done= 3.16s calls=3 clicked=['J'] dropped=[]
+  sequential chain      ok=True  first= 2.21s done= 2.24s calls=1 clicked=['L', 'C', 'B'] dropped=[]
+  sequential appear     ok=False first=  -    done=  -    calls=3 clicked=[None] dropped=[]
+  sequential chain      ok=False first= 3.87s done=  -    calls=1 clicked=['J', None, None] dropped=[]
+  sequential single     ok=True  first= 2.11s done= 2.11s calls=1 clicked=['A'] dropped=[]
+  sequential moved      ok=False first=  -    done=  -    calls=1 clicked=[] dropped=[]
+  sequential chain      ok=True  first= 2.85s done= 2.86s calls=1 clicked=['F', 'H', 'K'] dropped=[]
+  sequential appear     ok=True  first= 4.50s done= 4.50s calls=3 clicked=['H'] dropped=[]
+  sequential correction ok=True  first= 3.00s done= 3.00s calls=1 clicked=['D'] dropped=[]
+  sequential appear     ok=True  first= 8.44s done= 8.44s calls=3 clicked=['K'] dropped=[]
+  sequential moved      ok=False first=  -    done=  -    calls=1 clicked=[] dropped=[]
+  sequential correction ok=False first=  -    done=  -    calls=1 clicked=[None] dropped=[]
+  sequential appear     ok=True  first= 5.07s done= 5.07s calls=3 clicked=['G'] dropped=[]
+  sequential correction ok=True  first= 2.26s done= 2.26s calls=1 clicked=['G'] dropped=[]
+  sequential chain      ok=True  first= 3.52s done= 3.56s calls=1 clicked=['L', 'B', 'J'] dropped=[]
+  sequential moved      ok=False first=  -    done=  -    calls=1 clicked=[] dropped=[]
+  sequential appear     ok=True  first= 2.56s done= 2.56s calls=4 clicked=['K'] dropped=[]
+  sequential correction ok=True  first= 2.99s done= 2.99s calls=1 clicked=['M'] dropped=[]
+  sequential chain      ok=True  first= 2.00s done= 2.03s calls=1 clicked=['H', 'L', 'B'] dropped=[]
+  sequential single     ok=True  first= 2.59s done= 2.59s calls=1 clicked=['A'] dropped=[]
+  sequential moved      ok=False first=  -    done=  -    calls=1 clicked=[] dropped=[]
+  sequential single     ok=True  first= 3.64s done= 3.64s calls=1 clicked=['L'] dropped=[]
+  sequential single     ok=True  first= 2.99s done= 2.99s calls=1 clicked=['H'] dropped=[]
+  sequential correction ok=True  first= 1.57s done= 1.57s calls=1 clicked=['B'] dropped=[]
+  sequential moved      ok=False first=  -    done=  -    calls=1 clicked=[None] dropped=[]
+  sequential single     ok=False first=  -    done=  -    calls=1 clicked=[None] dropped=[]
+  sequential chain      ok=True  first= 2.77s done= 2.80s calls=1 clicked=['H', 'B', 'C'] dropped=[]
+== concurrent (gemini)
+  concurrent correction ok=True  first= 1.65s done= 1.65s calls=1 clicked=['M'] dropped=[]
+  concurrent single     ok=False first=  -    done=  -    calls=1 clicked=[] dropped=['too old', 'earlier step dropped']
+  concurrent moved      ok=True  first= 3.55s done= 3.55s calls=2 clicked=['J'] dropped=['target moved', 'earlier step dropped']
+  concurrent appear     ok=True  first= 2.71s done= 2.71s calls=3 clicked=['J'] dropped=[]
+  concurrent chain      ok=True  first= 1.83s done= 1.92s calls=1 clicked=['L', 'C', 'B'] dropped=[]
+  concurrent appear     ok=False first=  -    done=  -    calls=3 clicked=[None] dropped=[]
+  concurrent chain      ok=False first= 2.07s done=  -    calls=2 clicked=['J', None, None] dropped=['too old']
+  concurrent single     ok=False first=  -    done=  -    calls=1 clicked=[] dropped=['too old', 'earlier step dropped']
+  concurrent moved      ok=False first=  -    done=  -    calls=2 clicked=[None] dropped=['target moved', 'earlier step dropped']
+  concurrent chain      ok=True  first= 2.05s done= 2.13s calls=1 clicked=['F', 'H', 'K'] dropped=[]
+  concurrent appear     ok=True  first= 1.44s done= 1.44s calls=3 clicked=['H'] dropped=[]
+  concurrent correction ok=False first=  -    done=  -    calls=1 clicked=[] dropped=['too old', 'earlier step dropped']
+  concurrent appear     ok=True  first= 1.96s done= 1.96s calls=3 clicked=['K'] dropped=[]
+  concurrent moved      ok=False first=  -    done=  -    calls=2 clicked=[] dropped=['too old', 'earlier step dropped', 'too old', 'earlier step dropped']
+  concurrent correction ok=False first=  -    done=  -    calls=1 clicked=[] dropped=['too old', 'earlier step dropped']
+  concurrent appear     ok=True  first= 1.57s done= 1.57s calls=2 clicked=['G'] dropped=[]
+  concurrent correction ok=True  first= 1.82s done= 1.82s calls=1 clicked=['G'] dropped=[]
+  concurrent chain      ok=True  first= 1.83s done= 1.87s calls=1 clicked=['L', 'B', 'J'] dropped=[]
+  concurrent moved      ok=False first=  -    done=  -    calls=1 clicked=[None] dropped=[]
+  concurrent appear     ok=True  first= 1.33s done= 1.33s calls=4 clicked=['K'] dropped=[]
+  concurrent correction ok=True  first= 1.98s done= 1.98s calls=1 clicked=['M'] dropped=[]
+  concurrent chain      ok=False first=  -    done=  -    calls=1 clicked=[] dropped=['too old', 'earlier step dropped', 'earlier step dropped', 'earlier step dropped']
+  concurrent single     ok=True  first= 1.96s done= 1.96s calls=1 clicked=['A'] dropped=[]
+  concurrent moved      ok=True  first= 3.81s done= 3.81s calls=2 clicked=['L'] dropped=['target moved', 'earlier step dropped']
+  concurrent single     ok=True  first= 1.48s done= 1.48s calls=1 clicked=['L'] dropped=[]
+  concurrent single     ok=True  first= 1.63s done= 1.63s calls=1 clicked=['H'] dropped=[]
+  concurrent correction ok=True  first= 2.22s done= 2.22s calls=1 clicked=['B'] dropped=[]
+  concurrent moved      ok=False first=  -    done=  -    calls=2 clicked=[] dropped=['too old', 'earlier step dropped', 'too old', 'earlier step dropped']
+  concurrent single     ok=True  first= 1.53s done= 1.53s calls=1 clicked=['D'] dropped=[]
+  concurrent chain      ok=True  first= 1.82s done= 2.07s calls=1 clicked=['H', 'B', 'C'] dropped=[]
+| agent | scenario | success | first correct click (median) | task done (median) | wrong clicks | model calls / task |
+|---|---|---|---|---|---|---|
+| sequential | correction | 5/6 |  2.26s |  2.26s | 1 | 1.0 |
+| sequential | single | 5/6 |  2.59s |  2.59s | 1 | 1.0 |
+| sequential | moved | 0/6 |   -    |   -    | 1 | 1.0 |
+| sequential | appear | 5/6 |  4.50s |  4.50s | 1 | 3.2 |
+| sequential | chain | 5/6 |  2.81s |  2.80s | 2 | 1.0 |
+| concurrent | correction | 4/6 |  1.90s |  1.90s | 0 | 1.0 |
+| concurrent | single | 4/6 |  1.58s |  1.58s | 0 | 1.0 |
+| concurrent | moved | 2/6 |  3.68s |  3.68s | 2 | 1.8 |
+| concurrent | appear | 5/6 |  1.57s |  1.57s | 1 | 3.0 |
+| concurrent | chain | 4/6 |  1.83s |  2.00s | 2 | 1.2 |

@@ -169,3 +169,25 @@ def test_idle_screen_changes_cost_nothing():
         assert model.calls == []
         [t.cancel() for t in tasks]
     run(go())
+
+
+def test_still_screen_is_not_too_old():
+    """A frame published long ago is still exact if the observer keeps confirming it."""
+    from skydive.clock import now
+    from skydive.commands import parse as parse_cmd
+
+    async def go():
+        loop = asyncio.get_running_loop()
+        latest, intents = LatestFrame(loop), IntentBus()
+        old = frame(1, now() - 10)
+        latest.publish(old)
+        await asyncio.sleep(0)
+        intents.update("click k", True)
+        ex = Executor(latest, intents, FakeDevice(), max_age=4.0)
+        cmd = parse_cmd("CLICK K | 500 500")
+        cmd.frame, cmd.goal, cmd.intent_version, cmd.intent_key = old, intents.current.goal, intents.current.version, intents.current.key
+        latest.checked_t = now() - 10
+        assert ex.stale_reason(cmd) == "too old"  # observer silent: cannot vouch for it
+        latest.checked_t = now()
+        assert ex.stale_reason(cmd) is None  # observer just confirmed nothing changed
+    run(go())

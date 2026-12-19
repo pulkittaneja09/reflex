@@ -14,22 +14,26 @@ Same model, prompt, image size and mouse code for both agents. The only
 difference is the pipeline. Latency runs **from the moment you stop speaking to
 the click landing**. Rows are medians of real trials on a real screen.
 
-**Real model** (`gemini-3.1-flash-lite`, free tier, 5 trials each, earlier prompt):
+**Real model** (`gemini-3.1-flash-lite` on the free tier, 6 trials each, the same
+30 screens and instructions for both agents):
 
 | Scenario | Traditional loop | Skydive | Change |
 |---|---|---|---|
-| "click the K button" | 2.12 s, 5/5 | **1.13 s, 5/5** | −47% |
-| Button jumps while the agent is thinking | **1/5 succeed** | **5/5 succeed** (2.76 s, after a replan) | no misclicks |
-| "click A then F then C", first click | 2.12 s | **1.22 s** | −42% |
-| "click A then F then C", success | 2/5 | 2/5 | same: both miss the same targets |
+| "click the A button" | 2.59 s, 5/6 | **1.87 s, 5/6** | −28% |
+| "click A then F then C", first click | 2.81 s | **2.14 s** | −24% |
+| "click A then F then C", all done | 2.80 s, 5/6 | **2.63 s, 5/6** | −6% |
+| "click D, no, H" (mid-sentence correction) | 2.26 s, 5/6 | **1.79 s, 5/6** | −21% |
+| "click K when it appears", reaction time | 4.50 s, 5/6 | **1.62 s, 5/6** | −64% |
+| Button jumps while the agent is thinking | **0/6 succeed** | **6/6 succeed** (3.51 s, after one replan) | no misclicks |
 
-The pipeline halves the real latency and removes the misclicks on a moving
-target. Chain accuracy is the model's grounding: both agents send the same
-image, and both miss the same buttons. In that run the correction prompt ("click
-D, no, H") also made the model click *both* buttons, in either agent. The
-prompt now names the target first and includes correction examples. Replayed
-on the failing screenshots, it clicks only the corrected button. A full rerun
-with the new prompt is next.
+Both agents miss on the *same* screens (the model points at empty space), so
+the remaining failures are the model's grounding, not the pipeline. The traditional
+loop never hit a button that moved (0/6). Skydive saw the move every time,
+dropped its stale click and replanned. Real latency is dominated by the model:
+the free endpoint answered in 1.0–2.5 s per call on the day of this run, which
+is why the real numbers sit above the 1-second target that the simulated
+model (0.7 s per reply) shows the pipeline can reach. Raw logs:
+`results/log-gemini-v2.txt` and `results/log-gemini-v2-concurrent.txt`.
 
 **Simulated model** (a stand-in with Gemini-like timing: about 0.7 s per reply; free and repeatable):
 
@@ -201,6 +205,13 @@ two-thirds of the gain for no extra calls, which is why it is the default.
   serially), so what is left is close to one model round trip. Getting below
   one second end to end needs either a faster endpoint or eager speculation,
   which overlaps the round trip with the end of the sentence (0.73 s simulated).
+* **"Old frame" is not "stale frame".** A frame is only published when the
+  screen changes, so on a still screen the newest frame can be seconds old and
+  still exact. The first real run measured age from when the frame was
+  *published* and dropped correct plans as "too old" whenever the model took
+  more than a second or two: Skydive won 2/6 on a moving button instead of 6/6.
+  Age is now measured from when the observer last *confirmed* the screen was
+  unchanged, and a stale plan triggers a replan instead of giving up.
 * **A locked screen looks like an idle one.** Two real benchmark runs scored
   0/60 because Windows locked the screen: `BitBlt` fails and the agents see no
   change. The observer now recovers from capture errors, and the harness waits
