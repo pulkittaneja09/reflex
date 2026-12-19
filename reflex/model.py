@@ -70,11 +70,11 @@ class GeminiBackend:
         keys = [v for k, v in sorted(os.environ.items()) if k.startswith("GEMINI_API_KEY") and v and "paste" not in v]
         self.clients = [genai.Client(api_key=k) for k in keys]
         self._next = 0
-        self.model = model or os.environ.get("SKYDIVE_MODEL", "gemini-3.1-flash-lite")
+        self.model = model or os.environ.get("REFLEX_MODEL", "gemini-3.1-flash-lite")
         self.max_width = max_width
         self.quality = quality
         # Gemini 3 models take a thinking level ("minimal" is the least); 2.5 models a budget.
-        level = os.environ.get("SKYDIVE_THINKING", "minimal")
+        level = os.environ.get("REFLEX_THINKING", "minimal")
         thinking = (types.ThinkingConfig(thinking_level=level) if "gemini-3" in self.model
                     else types.ThinkingConfig(thinking_budget=0))
         extra = {}
@@ -201,7 +201,7 @@ class GeminiBackend:
             self.usage["cached_tokens"] += m.cached_content_token_count or 0
 
 
-LAYOUT_FILE = Path(os.environ.get("TEMP", ".")) / "skydive-layout.jsonl"
+LAYOUT_FILE = Path(os.environ.get("TEMP", ".")) / "reflex-layout.jsonl"
 
 
 class SimulatedBackend:

@@ -1,10 +1,10 @@
-"""Scripted, recorded demo: the traditional loop and Skydive side by side on the same screens.
+"""Scripted, recorded demo: the traditional loop and Reflex side by side on the same screens.
 
 Real speech (recorded WAVs) goes through local Whisper, the real Gemini model plans,
 and the real mouse clicks a test board. A caption bar at the top narrates. The screen
 is recorded with ffmpeg; the spoken audio is mixed back in afterwards, in sync.
 
-    .venv\\Scripts\\python demo\\demo.py            # records demo/skydive-demo.mp4
+    .venv\\Scripts\\python demo\\demo.py            # records demo/reflex-demo.mp4
 """
 from __future__ import annotations
 
@@ -27,22 +27,22 @@ ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 sys.path.insert(0, str(ROOT / "bench"))
 
-import skydive  # noqa: E402,F401  (DPI awareness)
-from skydive.agent import ConcurrentAgent  # noqa: E402
-from skydive.baseline import SequentialAgent  # noqa: E402
-from skydive.clock import now  # noqa: E402
-from skydive.executor import Device, Executor  # noqa: E402
-from skydive.frames import LatestFrame, ScreenObserver  # noqa: E402
-from skydive.intent import IntentBus  # noqa: E402
-from skydive.listen import BLOCK, RATE, SpeechListener, Transcriber  # noqa: E402
-from skydive.model import GeminiBackend, load_env  # noqa: E402
+import reflex  # noqa: E402,F401  (DPI awareness)
+from reflex.agent import ConcurrentAgent  # noqa: E402
+from reflex.baseline import SequentialAgent  # noqa: E402
+from reflex.clock import now  # noqa: E402
+from reflex.executor import Device, Executor  # noqa: E402
+from reflex.frames import LatestFrame, ScreenObserver  # noqa: E402
+from reflex.intent import IntentBus  # noqa: E402
+from reflex.listen import BLOCK, RATE, SpeechListener, Transcriber  # noqa: E402
+from reflex.model import GeminiBackend, load_env  # noqa: E402
 
 TOP = 170  # caption bar height; the board sits below it
 AUDIO = ROOT / "bench" / "audio"
 OUT = ROOT / "demo"
 
 SEQ = ("TRADITIONAL LOOP", "capture → send → wait for the whole reply → act", "#f29b38")
-CON = ("SKYDIVE", "see, listen, think and act at the same time", "#3ccf7a")
+CON = ("REFLEX", "see, listen, think and act at the same time", "#3ccf7a")
 
 # (agent, label, wav, board seed, move the target this long after speech ends, note)
 SCENES = [
@@ -149,7 +149,7 @@ async def main():
 
     loop = asyncio.get_running_loop()
     cap = Caption()
-    cap.set(title="Skydive", sub="a voice-driven computer-use agent that acts in about a second",
+    cap.set(title="Reflex", sub="a voice-driven computer-use agent that acts in about a second",
             said="Loading local Whisper and warming up Gemini...", log="", big="", small="")
     backend = GeminiBackend(None)
     await backend.warm()
@@ -187,7 +187,7 @@ async def main():
         stdin=subprocess.PIPE)
     await asyncio.sleep(1.5)
 
-    cap.set(title="Skydive", title_fg="#ffffff",
+    cap.set(title="Reflex", title_fg="#ffffff",
             sub="Same model (Gemini 3.1 Flash-Lite), same prompt, same screens. Only the pipeline differs.",
             said="Speech: local Whisper on the GPU.   Clicks: the real mouse.   Nothing here is sped up.",
             log="", big="", small="")
@@ -281,9 +281,9 @@ async def main():
             observer.stop()
 
     cap.set(title="Benchmark: 6 trials per scenario, real Gemini", title_fg="#ffffff",
-            sub="Traditional loop  →  Skydive with hedged calls      (median time from the end of the sentence)",
+            sub="Traditional loop  →  Reflex with hedged calls      (median time from the end of the sentence)",
             said="click:  2.59 s → 1.38 s      appear:  4.50 s → 1.25 s      correction:  2.26 s → 1.48 s      3 steps:  2.80 s → 1.59 s",
-            log="moving button:  0/6 → 5/6 succeed      idle screen: 0 model calls      github.com/pulkittaneja09/skydive",
+            log="moving button:  0/6 → 5/6 succeed      idle screen: 0 model calls      github.com/pulkittaneja09/reflex",
             log_fg="#81c995", big="", small="")
     await asyncio.sleep(7)
     ffmpeg.stdin.write(b"q")

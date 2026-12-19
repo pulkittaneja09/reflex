@@ -24,6 +24,6 @@ mix = "".join(f"[a{i}]" for i in range(len(played))) + f"amix=inputs={len(played
 cmd += ["-filter_complex", ";".join(["[0:v]setpts=PTS-STARTPTS[v]", *chains, mix]),
         "-map", "[v]", "-map", "[aout]", "-c:v", "libx264", "-preset", "slow", "-crf", "24",
         "-pix_fmt", "yuv420p", "-c:a", "aac", "-b:a", "96k", "-movflags", "+faststart",
-        str(OUT / "skydive-demo.mp4")]
+        str(OUT / "reflex-demo.mp4")]
 subprocess.run(cmd, check=True)
-print(OUT / "skydive-demo.mp4")
+print(OUT / "reflex-demo.mp4")

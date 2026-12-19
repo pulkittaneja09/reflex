@@ -11,9 +11,9 @@ from pathlib import Path
 import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
-from skydive.clock import now  # noqa: E402
-from skydive.intent import normalize  # noqa: E402
-from skydive.listen import BLOCK, RATE, SpeechListener, Transcriber  # noqa: E402
+from reflex.clock import now  # noqa: E402
+from reflex.intent import normalize  # noqa: E402
+from reflex.listen import BLOCK, RATE, SpeechListener, Transcriber  # noqa: E402
 
 AUDIO = Path(__file__).resolve().parent / "audio"
 

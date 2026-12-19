@@ -13,9 +13,9 @@ import tkinter as tk
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
-import skydive  # noqa: F401  (sets DPI awareness before any window exists)
-from skydive.clock import now
-from skydive.model import LAYOUT_FILE
+import reflex  # noqa: F401  (sets DPI awareness before any window exists)
+from reflex.clock import now
+from reflex.model import LAYOUT_FILE
 
 LABELS = "ABCDEFGHJKLM"
 W, H = 150, 100

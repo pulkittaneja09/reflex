@@ -1,4 +1,4 @@
-"""Skydive: a computer-use agent whose perception, speech, inference and execution run concurrently."""
+"""Reflex: a computer-use agent whose perception, speech, inference and execution run concurrently."""
 import ctypes
 import sys
 

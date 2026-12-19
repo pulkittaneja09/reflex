@@ -27,13 +27,13 @@ sys.path.insert(0, str(ROOT))
 
 from pynput import mouse  # noqa: E402
 
-from skydive.agent import ConcurrentAgent  # noqa: E402
-from skydive.baseline import SequentialAgent  # noqa: E402
-from skydive.clock import now  # noqa: E402
-from skydive.executor import Device, Executor  # noqa: E402
-from skydive.frames import LatestFrame, ScreenObserver  # noqa: E402
-from skydive.intent import IntentBus  # noqa: E402
-from skydive.model import GeminiBackend, SimulatedBackend  # noqa: E402
+from reflex.agent import ConcurrentAgent  # noqa: E402
+from reflex.baseline import SequentialAgent  # noqa: E402
+from reflex.clock import now  # noqa: E402
+from reflex.executor import Device, Executor  # noqa: E402
+from reflex.frames import LatestFrame, ScreenObserver  # noqa: E402
+from reflex.intent import IntentBus  # noqa: E402
+from reflex.model import GeminiBackend, SimulatedBackend  # noqa: E402
 
 LABELS = "ABCDEFGHJKLM"
 

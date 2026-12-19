@@ -1,16 +1,16 @@
-# Skydive: a computer-use agent that acts in under a second
+# Reflex: a computer-use agent that acts in under a second
 
 A voice-driven computer-use agent for Windows. It watches the screen, listens to
 you and clicks or types, with **perception, speech, inference and execution
 running concurrently** instead of taking turns.
 
-Built for the Scogo AI challenge: *"Put OpenAI's SkyDive into operation theater."*
+Built for the Scogo AI challenge *"Put OpenAI's SkyDive into operation theater"*. Reflex is an independent project and is not affiliated with OpenAI.
 
-![The button moves while the model is thinking: the traditional loop clicks where it used to be, Skydive notices and replans](demo/moved-button.gif)
+![The button moves while the model is thinking: the traditional loop clicks where it used to be, Reflex notices and replans](demo/moved-button.gif)
 
-> **Demo video (64 s, sound on):** [`demo/skydive-demo.mp4`](demo/skydive-demo.mp4).
+> **Demo video (64 s, sound on):** [`demo/reflex-demo.mp4`](demo/reflex-demo.mp4).
 > Real speech through local Whisper, the real Gemini model and the real mouse,
-> with nothing sped up. The traditional loop and Skydive run on the same screens: a click
+> with nothing sped up. The traditional loop and Reflex run on the same screens: a click
 > (2.09 s vs 0.99 s), a button that moves mid-thought (missed vs hit after a
 > replan), a mid-sentence correction and a three-step command. Re-record it with
 > `python demo/demo.py` then `python demo/mix.py`.
@@ -24,7 +24,7 @@ the click landing**. Rows are medians of real trials on a real screen.
 **Real model** (`gemini-3.1-flash-lite` on the free tier, 6 trials each, the same
 30 screens and instructions for both agents):
 
-| Scenario | Traditional loop | Skydive | Skydive + hedging |
+| Scenario | Traditional loop | Reflex | Reflex + hedging |
 |---|---|---|---|
 | "click the A button" | 2.59 s, 5/6 | **1.87 s**, 5/6 (−28%) | **1.38 s**, 6/6 (−47%) |
 | "click A then F then C", first click | 2.81 s | **2.14 s** (−24%) | **1.51 s** (−46%) |
@@ -40,7 +40,7 @@ column is the fair pipeline-only comparison.
 
 Both agents miss on the *same* screens (the model points at empty space), so
 the remaining failures are the model's grounding, not the pipeline. The traditional
-loop never hit a button that moved (0/6). Skydive saw the move every time,
+loop never hit a button that moved (0/6). Reflex saw the move every time,
 dropped its stale click and replanned. Real latency is dominated by the model:
 the free endpoint answered in 1.0–2.5 s per call on the day of this run, which
 is why the real numbers sit above the 1-second target that the simulated
@@ -50,7 +50,7 @@ model (0.7 s per reply) shows the pipeline can reach. Raw logs:
 
 **Simulated model** (a stand-in with Gemini-like timing: about 0.7 s per reply; free and repeatable):
 
-| Scenario | Traditional loop | Skydive | Change |
+| Scenario | Traditional loop | Reflex | Change |
 |---|---|---|---|
 | "click the K button" | 1.48 s | **1.02 s** (0.73 s eager) | −31% (−51%) |
 | "click A then F then C", all done | 1.57 s | **1.11 s** | −29% |
@@ -178,7 +178,7 @@ be reused.
 
 With speculation at the first pause, the critical path from the end of speech is:
 
-| Step | Traditional | Skydive |
+| Step | Traditional | Reflex |
 |---|---|---|
 | Notice you stopped | 0.56 s (final transcript) | **0.22 s** (paused partial) |
 | Get a screenshot | grab + encode, ~70 ms | **0**: already captured and diffed |
@@ -213,7 +213,7 @@ two-thirds of the gain for no extra calls, which is why it is the default.
   pipeline can hide. Flash-Lite is the only one that fits a sub-second budget.
   `media_resolution=MEDIUM` added 0.2–0.45 s for no accuracy gain on this board.
 * **The model is the floor.** With a text-only prompt the same keys answer in
-  0.5–1.3 s. Skydive removes everything *around* the model (waiting for the
+  0.5–1.3 s. Reflex removes everything *around* the model (waiting for the
   final transcript, capturing and encoding, waiting for the whole reply, acting
   serially), so what is left is close to one model round trip. Getting below
   one second end to end needs either a faster endpoint or eager speculation,
@@ -240,7 +240,7 @@ two-thirds of the gain for no extra calls, which is why it is the default.
   screen changes, so on a still screen the newest frame can be seconds old and
   still exact. The first real run measured age from when the frame was
   *published* and dropped correct plans as "too old" whenever the model took
-  more than a second or two: Skydive won 2/6 on a moving button instead of 6/6.
+  more than a second or two: Reflex won 2/6 on a moving button instead of 6/6.
   Age is now measured from when the observer last *confirmed* the screen was
   unchanged, and a stale plan triggers a replan instead of giving up.
 * **A locked screen looks like an idle one.** Two real benchmark runs scored
@@ -275,7 +275,7 @@ matches the real input, follow recent work on speculative actions for agents:
 [Eidolon](https://arxiv.org/abs/2612.21689v1) (speculative OS-agent actions,
 up to 1.44x step speed-up on OSWorld), [AOSpec](https://arxiv.org/html/2608.00881)
 (action and observation co-speculation) and
-[Speculative Actions](https://arxiv.org/html/2510.04371v2). Skydive speculates on
+[Speculative Actions](https://arxiv.org/html/2510.04371v2). Reflex speculates on
 the *instruction* rather than the action: a plan made from a paused partial
 transcript is lossless, because it is discarded unless the final transcript
 matches.
@@ -289,10 +289,10 @@ py -3.12 -m venv .venv
 .venv\Scripts\pip install -r requirements.txt
 Set-Content .env "GEMINI_API_KEY=your-key"   # free at aistudio.google.com
 
-.venv\Scripts\python -m skydive --hud              # speak instructions
-.venv\Scripts\python -m skydive --hud --hedge 2    # with 2+ keys in .env: hedge urgent calls
-.venv\Scripts\python -m skydive --no-mic           # type them instead
-.venv\Scripts\python -m skydive --sequential --hud # the traditional loop
+.venv\Scripts\python -m reflex --hud              # speak instructions
+.venv\Scripts\python -m reflex --hud --hedge 2    # with 2+ keys in .env: hedge urgent calls
+.venv\Scripts\python -m reflex --no-mic           # type them instead
+.venv\Scripts\python -m reflex --sequential --hud # the traditional loop
 ```
 
 Benchmarks (they drive the real mouse; hands off while they run):
@@ -308,13 +308,13 @@ Benchmarks (they drive the real mouse; hands off while they run):
 
 | Path | What |
 |---|---|
-| `skydive/frames.py` | screen capture, change detection, the one-slot frame mailbox, just-in-time patch check |
-| `skydive/listen.py` | microphone, VAD, streaming Whisper with partial, paused and final transcripts |
-| `skydive/intent.py` | the user's current instruction: versions, goals, corrections, "stop" |
-| `skydive/agent.py` | the concurrent inference loop: when to call, cancellation, `WAIT` back-off |
-| `skydive/executor.py` | staleness checks and mouse/keyboard |
-| `skydive/baseline.py` | the traditional sequential loop |
-| `skydive/model.py` | Gemini backend and the simulated backend |
+| `reflex/frames.py` | screen capture, change detection, the one-slot frame mailbox, just-in-time patch check |
+| `reflex/listen.py` | microphone, VAD, streaming Whisper with partial, paused and final transcripts |
+| `reflex/intent.py` | the user's current instruction: versions, goals, corrections, "stop" |
+| `reflex/agent.py` | the concurrent inference loop: when to call, cancellation, `WAIT` back-off |
+| `reflex/executor.py` | staleness checks and mouse/keyboard |
+| `reflex/baseline.py` | the traditional sequential loop |
+| `reflex/model.py` | Gemini backend and the simulated backend |
 | `bench/` | test board, benchmark harness, speech benchmark, hedging benchmark, spoken test commands |
 | `demo/` | the scripted, recorded demo (`demo.py`) and the audio mixer (`mix.py`) |
 

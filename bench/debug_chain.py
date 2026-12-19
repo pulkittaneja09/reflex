@@ -3,9 +3,9 @@ import asyncio, json, subprocess, sys, time
 from pathlib import Path
 import mss
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
-from skydive.commands import parse
-from skydive.frames import grab
-from skydive.model import GeminiBackend
+from reflex.commands import parse
+from reflex.frames import grab
+from reflex.model import GeminiBackend
 ROOT = Path(__file__).resolve().parent.parent
 
 async def main(seed, instruction, res="low", width=1024):

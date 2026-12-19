@@ -10,9 +10,9 @@ from pathlib import Path
 import mss
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
-from skydive.commands import LineSplitter, parse  # noqa: E402
-from skydive.frames import grab  # noqa: E402
-from skydive.model import GeminiBackend  # noqa: E402
+from reflex.commands import LineSplitter, parse  # noqa: E402
+from reflex.frames import grab  # noqa: E402
+from reflex.model import GeminiBackend  # noqa: E402
 
 ROOT = Path(__file__).resolve().parent.parent
 

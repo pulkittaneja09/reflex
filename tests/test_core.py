@@ -3,11 +3,11 @@ import asyncio
 
 import numpy as np
 
-from skydive.agent import ConcurrentAgent
-from skydive.commands import LineSplitter, parse
-from skydive.executor import Executor
-from skydive.frames import Frame, LatestFrame, make_thumb
-from skydive.intent import IntentBus
+from reflex.agent import ConcurrentAgent
+from reflex.commands import LineSplitter, parse
+from reflex.executor import Executor
+from reflex.frames import Frame, LatestFrame, make_thumb
+from reflex.intent import IntentBus
 
 
 def frame(fid, t, bright_box=None):
@@ -173,8 +173,8 @@ def test_idle_screen_changes_cost_nothing():
 
 def test_still_screen_is_not_too_old():
     """A frame published long ago is still exact if the observer keeps confirming it."""
-    from skydive.clock import now
-    from skydive.commands import parse as parse_cmd
+    from reflex.clock import now
+    from reflex.commands import parse as parse_cmd
 
     async def go():
         loop = asyncio.get_running_loop()

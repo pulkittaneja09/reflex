@@ -10,7 +10,7 @@ import time
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
-from skydive.model import GeminiBackend, load_env  # noqa: E402
+from reflex.model import GeminiBackend, load_env  # noqa: E402
 
 
 async def timed(backend, image):

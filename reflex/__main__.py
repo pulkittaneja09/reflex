@@ -1,8 +1,8 @@
 """Run the agent on your own screen.
 
-    python -m skydive                 # speak instructions into the microphone
-    python -m skydive --no-mic        # type instructions in this window instead
-    python -m skydive --sequential    # the traditional loop, for comparison
+    python -m reflex                 # speak instructions into the microphone
+    python -m reflex --no-mic        # type instructions in this window instead
+    python -m reflex --sequential    # the traditional loop, for comparison
 
 Say "stop" at any time to cancel what the agent is doing.
 """
