@@ -6,7 +6,12 @@ running concurrently** instead of taking turns.
 
 Built for the Scogo AI challenge: *"Put OpenAI's SkyDive into operation theater."*
 
-> **Demo video:** `demo/` *(link added after recording)*
+> **Demo video (64 s, sound on):** [`demo/skydive-demo.mp4`](demo/skydive-demo.mp4).
+> Real speech through local Whisper, the real Gemini model and the real mouse,
+> with nothing sped up. The traditional loop and Skydive run on the same screens: a click
+> (2.09 s vs 0.99 s), a button that moves mid-thought (missed vs hit after a
+> replan), a mid-sentence correction and a three-step command. Re-record it with
+> `python demo/demo.py` then `python demo/mix.py`.
 
 ## Results at a glance
 
@@ -17,14 +22,19 @@ the click landing**. Rows are medians of real trials on a real screen.
 **Real model** (`gemini-3.1-flash-lite` on the free tier, 6 trials each, the same
 30 screens and instructions for both agents):
 
-| Scenario | Traditional loop | Skydive | Change |
+| Scenario | Traditional loop | Skydive | Skydive + hedging |
 |---|---|---|---|
-| "click the A button" | 2.59 s, 5/6 | **1.87 s, 5/6** | −28% |
-| "click A then F then C", first click | 2.81 s | **2.14 s** | −24% |
-| "click A then F then C", all done | 2.80 s, 5/6 | **2.63 s, 5/6** | −6% |
-| "click D, no, H" (mid-sentence correction) | 2.26 s, 5/6 | **1.79 s, 5/6** | −21% |
-| "click K when it appears", reaction time | 4.50 s, 5/6 | **1.62 s, 5/6** | −64% |
-| Button jumps while the agent is thinking | **0/6 succeed** | **6/6 succeed** (3.51 s, after one replan) | no misclicks |
+| "click the A button" | 2.59 s, 5/6 | **1.87 s**, 5/6 (−28%) | **1.38 s**, 6/6 (−47%) |
+| "click A then F then C", first click | 2.81 s | **2.14 s** (−24%) | **1.51 s** (−46%) |
+| "click A then F then C", all done | 2.80 s, 5/6 | **2.63 s**, 5/6 (−6%) | **1.59 s**, 5/6 (−43%) |
+| "click D, no, H" (mid-sentence correction) | 2.26 s, 5/6 | **1.79 s**, 5/6 (−21%) | **1.48 s**, 5/6 (−35%) |
+| "click K when it appears", reaction time | 4.50 s, 5/6 | **1.62 s**, 5/6 (−64%) | **1.25 s**, 5/6 (−72%) |
+| Button jumps while the agent is thinking | **0/6 succeed** | **6/6 succeed** (3.51 s) | **5/6 succeed** (2.73 s) |
+
+*Hedging* sends a call someone is waiting on through two API keys at once and
+uses whichever answer starts first (see below). It is a property of the model
+call, not the pipeline, and a traditional loop could hedge too, so the middle
+column is the fair pipeline-only comparison.
 
 Both agents miss on the *same* screens (the model points at empty space), so
 the remaining failures are the model's grounding, not the pipeline. The traditional
@@ -33,7 +43,8 @@ dropped its stale click and replanned. Real latency is dominated by the model:
 the free endpoint answered in 1.0–2.5 s per call on the day of this run, which
 is why the real numbers sit above the 1-second target that the simulated
 model (0.7 s per reply) shows the pipeline can reach. Raw logs:
-`results/log-gemini-v2.txt` and `results/log-gemini-v2-concurrent.txt`.
+`results/log-gemini-v2.txt`, `results/log-gemini-v2-concurrent.txt` and
+`results/log-gemini-v2-concurrent-hedge2.txt`.
 
 **Simulated model** (a stand-in with Gemini-like timing: about 0.7 s per reply; free and repeatable):
 
@@ -205,6 +216,24 @@ two-thirds of the gain for no extra calls, which is why it is the default.
   serially), so what is left is close to one model round trip. Getting below
   one second end to end needs either a faster endpoint or eager speculation,
   which overlaps the round trip with the end of the sentence (0.73 s simulated).
+* **Hedged requests trim the model's slow tail.** The free endpoint's latency
+  for the *same* request swings from 0.7 s to 2 s. Sending a call on two API
+  keys at once and keeping the first answer (`--hedge 2`, `bench/hedge.py`, 12
+  rounds on one board screenshot):
+
+  | | Median | p90 | Worst |
+  |---|---|---|---|
+  | one call | 0.98 s | 1.60 s | 2.02 s |
+  | first of two | **0.87 s** | **1.05 s** | **1.08 s** |
+
+  Only calls someone is waiting on are hedged: a new instruction or a replan.
+  Watching calls after `WAIT` are not, so an idle wait costs no more. Rate-limited
+  racers fall back to a single call.
+* **Streaming is not what makes it slow.** The first chunk of a streamed reply
+  arrives as soon as a plain call's whole reply (median 1.21 s against 1.20 s,
+  `bench/stream_vs_complete.py`). A one-line reply comes in a single chunk
+  anyway. Streaming pays off on multi-step replies, where each step runs as its
+  line arrives.
 * **"Old frame" is not "stale frame".** A frame is only published when the
   screen changes, so on a still screen the newest frame can be seconds old and
   still exact. The first real run measured age from when the frame was
@@ -259,6 +288,7 @@ py -3.12 -m venv .venv
 Set-Content .env "GEMINI_API_KEY=your-key"   # free at aistudio.google.com
 
 .venv\Scripts\python -m skydive --hud              # speak instructions
+.venv\Scripts\python -m skydive --hud --hedge 2    # with 2+ keys in .env: hedge urgent calls
 .venv\Scripts\python -m skydive --no-mic           # type them instead
 .venv\Scripts\python -m skydive --sequential --hud # the traditional loop
 ```
@@ -283,7 +313,8 @@ Benchmarks (they drive the real mouse; hands off while they run):
 | `skydive/executor.py` | staleness checks and mouse/keyboard |
 | `skydive/baseline.py` | the traditional sequential loop |
 | `skydive/model.py` | Gemini backend and the simulated backend |
-| `bench/` | test board, benchmark harness, speech benchmark, spoken test commands |
+| `bench/` | test board, benchmark harness, speech benchmark, hedging benchmark, spoken test commands |
+| `demo/` | the scripted, recorded demo (`demo.py`) and the audio mixer (`mix.py`) |
 
 ## Limitations
 

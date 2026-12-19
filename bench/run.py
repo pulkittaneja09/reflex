@@ -152,7 +152,7 @@ async def run_agent(kind: str, args, trials: list) -> dict:
     if kind == "concurrent":
         executor = Executor(latest, intents, device, on_event=log)
         agent = ConcurrentAgent(backend, latest, intents, executor, image_width=args.width,
-                                speculative=args.speculation, on_event=log)
+                                speculative=args.speculation, hedge=args.hedge, on_event=log)
         tasks = [asyncio.create_task(executor.run()), asyncio.create_task(agent.run())]
         busy = lambda: (not intents.goal_done) or executor.pending or agent._inflight  # noqa: E731
     else:
@@ -262,6 +262,7 @@ async def main():
     p.add_argument("--out", default="results")
     p.add_argument("--seed", type=int, default=7)
     p.add_argument("--verbose", action="store_true")
+    p.add_argument("--hedge", type=int, default=1, help="concurrent agent: hedge urgent calls over N keys")
     p.add_argument("--gap", type=float, default=0.0, help="seconds between trials")
     args = p.parse_args()
     # Keep the display on: an idle lock screen makes screen capture fail.
@@ -280,7 +281,7 @@ async def main():
     print(table)
     out = ROOT / args.out
     out.mkdir(exist_ok=True)
-    name = f"{args.backend}-{args.agents.replace(',', '+')}-{args.scenarios.replace(',', '+')}{'-typed' if args.typed else ''}{'-png' if args.png else ''}{'' if args.speculation == 'pause' else '-spec-' + args.speculation}"
+    name = f"{args.backend}-{args.agents.replace(',', '+')}-{args.scenarios.replace(',', '+')}{'-typed' if args.typed else ''}{'-png' if args.png else ''}{'' if args.speculation == 'pause' else '-spec-' + args.speculation}{'-hedge' + str(args.hedge) if args.hedge > 1 else ''}"
     (out / f"{name}.json").write_text(json.dumps({"args": vars(args), "runs": runs}, indent=1, default=str))
     (out / f"{name}.md").write_text(table + "\n")
 

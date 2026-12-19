@@ -25,7 +25,7 @@ class ConcurrentAgent:
     def __init__(self, backend, latest: LatestFrame, intents: IntentBus, executor: Executor, *,
                  speculative: str = "pause", settle: float = 0.12, image_width: int = 1024,
                  min_words: int = 2, wait_area: float = 0.004, wait_backoff: tuple = (0.5, 4.0),
-                 on_event=None):
+                 hedge: int = 1, on_event=None):
         self.backend = backend
         self.latest = latest
         self.intents = intents
@@ -39,6 +39,9 @@ class ConcurrentAgent:
         # again after a delay that doubles each time, between the two `wait_backoff` bounds.
         self.wait_area = wait_area
         self.wait_backoff = wait_backoff
+        # Calls someone is waiting on (a new instruction, a replan) can be hedged: sent on
+        # `hedge` keys at once, first answer wins. Watching calls never are: no one waits.
+        self.hedge = hedge
         self._waiting: tuple | None = None  # (thumb the model said WAIT to, time, delay)
         self.on_event = on_event or (lambda kind, **kw: None)
         self._wake = asyncio.Event()
@@ -149,7 +152,8 @@ class ConcurrentAgent:
         self.on_event("infer", batch=batch, intent=intent, frame=frame, frame_age=t0 - self.latest.checked_t,
                       speculative=not intent.final)
         splitter, n, kinds = LineSplitter(), 0, []
-        async for chunk in self.backend.stream(image, "image/jpeg", intent.text, done, frame):
+        hedge = {"hedge": self.hedge} if self.hedge > 1 and self._waiting is None else {}
+        async for chunk in self.backend.stream(image, "image/jpeg", intent.text, done, frame, **hedge):
             for line in splitter.feed(chunk):
                 n += self._emit(line, intent, frame, batch, t0, kinds)
         for line in splitter.flush():

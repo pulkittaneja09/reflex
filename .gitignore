@@ -5,3 +5,6 @@ __pycache__/
 results/*.json
 demo/*.mp4
 .pytest_cache/
+demo/*.mkv
+demo/*.log
+demo/audio_times.json

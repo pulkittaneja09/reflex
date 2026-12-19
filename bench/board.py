@@ -29,10 +29,17 @@ def out(**kw):
 class Board:
     def __init__(self):
         self.root = tk.Tk()
-        self.root.attributes("-fullscreen", True)
+        # `--top N` leaves the top N pixels of the screen free (for a demo caption bar).
+        top = int(sys.argv[sys.argv.index("--top") + 1]) if "--top" in sys.argv else 0
+        if top:
+            self.root.overrideredirect(True)
+            sw, sh = self.root.winfo_screenwidth(), self.root.winfo_screenheight()
+            self.root.geometry(f"{sw}x{sh - top}+0+{top}")
+        else:
+            self.root.attributes("-fullscreen", True)
         self.root.attributes("-topmost", True)
         self.root.configure(bg="#f4f4f4")
-        self.sw, self.sh = self.root.winfo_screenwidth(), self.root.winfo_screenheight()
+        self.sw, self.sh = self.root.winfo_screenwidth(), self.root.winfo_screenheight() - top
         self.canvas = tk.Canvas(self.root, bg="#f4f4f4", highlightthickness=0)
         self.canvas.pack(fill="both", expand=True)
         self.canvas.bind("<Button-1>", self.on_click)

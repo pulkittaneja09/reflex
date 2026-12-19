@@ -123,9 +123,27 @@ class GeminiBackend:
     def image_part(self, image: bytes, mime: str):
         return self.types.Part.from_bytes(data=image, mime_type=mime)
 
-    async def stream(self, image: bytes, mime: str, instruction: str, done: list[str], frame=None) -> AsyncIterator[str]:
-        self.usage["calls"] += 1
+    async def stream(self, image: bytes, mime: str, instruction: str, done: list[str], frame=None,
+                     hedge: int = 1) -> AsyncIterator[str]:
+        """Stream the reply. With `hedge` > 1 the same request goes out on that many keys
+        at once and the first to start answering wins; the others are cancelled. That
+        trims the slow tail of the endpoint's latency at the cost of extra input tokens."""
         contents = [self.image_part(image, mime), user_prompt(instruction, done)]
+        hedge = max(1, min(hedge, len(self.clients)))
+        if hedge > 1:
+            first = await self._race(contents, hedge)
+            if first is not None:
+                it, chunk = first
+                last = chunk
+                if chunk.text:
+                    yield chunk.text
+                async for chunk in it:
+                    last = chunk
+                    if chunk.text:
+                        yield chunk.text
+                self._count(last)
+                return
+        self.usage["calls"] += 1
         last = None
         self._rotate()  # spread calls over the keys
         stream = await self._with_retry(lambda c: c.aio.models.generate_content_stream(
@@ -135,6 +153,33 @@ class GeminiBackend:
             if chunk.text:
                 yield chunk.text
         self._count(last)
+
+    async def _race(self, contents, n: int):
+        """Open `n` streams on different keys; return (iterator, first chunk) of the fastest."""
+        async def open_one(client):
+            stream = await client.aio.models.generate_content_stream(
+                model=self.model, contents=contents, config=self.config)
+            it = stream.__aiter__()
+            return it, await it.__anext__()
+
+        tasks = []
+        for _ in range(n):
+            self._rotate()
+            tasks.append(asyncio.create_task(open_one(self.client)))
+        self.usage["calls"] += n
+        self.usage["hedged"] = self.usage.get("hedged", 0) + 1
+        try:
+            pending = set(tasks)
+            while pending:
+                finished, pending = await asyncio.wait(pending, return_when=asyncio.FIRST_COMPLETED)
+                for t in finished:
+                    if not t.cancelled() and t.exception() is None:
+                        return t.result()
+            return None  # every racer failed (e.g. rate limited): fall back to one call
+        finally:
+            for t in tasks:
+                if not t.done():
+                    t.cancel()
 
     async def complete(self, image: bytes, mime: str, instruction: str, done: list[str], frame=None) -> str:
         """One blocking call, the way a sequential agent uses the model."""

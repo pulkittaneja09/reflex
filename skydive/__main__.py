@@ -88,6 +88,7 @@ async def main() -> None:
     p.add_argument("--whisper", default="base.en")
     p.add_argument("--audio", help="play this WAV in as if spoken, instead of the microphone")
     p.add_argument("--hud", action="store_true", help="show an on-screen panel of what the agent does")
+    p.add_argument("--hedge", type=int, default=1, help="send urgent calls on this many API keys, first answer wins")
     args = p.parse_args()
 
     loop = asyncio.get_running_loop()
@@ -109,7 +110,7 @@ async def main() -> None:
         ScreenObserver(latest).start()
         executor = Executor(latest, intents, device,
                             on_event=lambda kind, **kw: log(kind, t_spoken=intents.current.t_spoken, **kw))
-        agent = ConcurrentAgent(backend, latest, intents, executor, image_width=args.width, on_event=log)
+        agent = ConcurrentAgent(backend, latest, intents, executor, image_width=args.width, hedge=args.hedge, on_event=log)
         tasks = [executor.run(), agent.run()]
 
     def heard(text, final, t_end, paused):
